@@ -21,7 +21,7 @@ const isMissingSchemaError = (err: any): boolean => {
   const code = String(err.code || '');
   const msg = String(err.message || '').toLowerCase();
   return (
-    code === '42P01' || code === '42703' || code === 'PGRST204' || code === 'PGRST205' ||
+    code === '42P01' || code === '42703' || code === 'PGRST202' || code === 'PGRST204' || code === 'PGRST205' ||
     msg.includes('does not exist') || msg.includes('schema cache')
   );
 };
@@ -52,6 +52,7 @@ interface AppContextType {
   createHousehold: (name: string, billingDay: number) => Promise<string>;
   joinHousehold: (inviteCode: string) => Promise<void>;
   leaveHousehold: (householdId: string) => Promise<void>;
+  deleteAccount: () => Promise<void>;
   updateHouseholdSettings: (settings: Partial<Household>) => Promise<void>;
   loadHouseholds: (userId: string) => Promise<void>;
   
@@ -629,6 +630,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast('Saliste del hogar', 'info');
     } catch (e) {
       showToast('Error al salir del hogar', 'error');
+    }
+  };
+
+  // Borra la cuenta del usuario (ver migration_delete_account.sql) y cierra la sesión
+  const deleteAccount = async (): Promise<void> => {
+    if (!user) return;
+    try {
+      const { error } = await supabase.rpc('delete_my_account');
+      if (error) throw error;
+      await logout();
+      showToast('Tu cuenta fue eliminada', 'info');
+    } catch (e) {
+      console.error('Error in deleteAccount:', e);
+      showToast(isMissingSchemaError(e)
+        ? 'Falta ejecutar migration_delete_account.sql en Supabase.'
+        : 'No se pudo eliminar la cuenta', 'error');
+      throw e;
     }
   };
 
@@ -2737,6 +2755,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createHousehold,
         joinHousehold,
         leaveHousehold,
+        deleteAccount,
         updateHouseholdSettings,
         loadHouseholds,
         
