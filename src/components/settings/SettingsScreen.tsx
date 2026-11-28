@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Panel } from '../ui/Panel';
 import { ResetDataSection } from './ResetDataSection';
+import { DeleteAccountSection } from './DeleteAccountSection';
 
 export const SettingsScreen: React.FC = () => {
   const {
@@ -881,6 +882,8 @@ export const SettingsScreen: React.FC = () => {
       </div>
 
       {isAdmin && <ResetDataSection />}
+
+      <DeleteAccountSection />
 
       {/* PANEL FLOTANTE: EDITAR CUENTA / TARJETA */}
       <Panel
