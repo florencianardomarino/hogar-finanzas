@@ -122,6 +122,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.join_household(invite TEXT)
 RETURNS TABLE (household_id UUID, household_name TEXT, already_member BOOLEAN)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+#variable_conflict use_column
 DECLARE
     h public.households%ROWTYPE;
     inserted INTEGER;
